@@ -1,0 +1,12 @@
+{
+  "rules": "ea02c42830bab520",
+  "first_opened": "2026-12-27T14:09:23+00:00",
+  "result": {
+    "total_return": -0.062,
+    "annual_return": -0.0318,
+    "max_drawdown": -0.1544,
+    "sharpe": -0.2361,
+    "worst_day": -0.0283,
+    "trades": 101
+  }
+}

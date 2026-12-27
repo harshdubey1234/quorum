@@ -1,0 +1,39 @@
+# Every number the system uses lives here. Change one, run `python run.py dev`, see the effect.
+
+[periods]
+start = "2020-01-01"          # first trading day; earlier data only warms up the factors
+development_end = "2024-12-31"  # all choices were made on data up to here
+# Everything after development_end is the unseen final test (`python run.py final`).
+
+[weights]                     # how much each factor's vote counts
+leadership = 0.20
+dip = 0.20
+breadth = 0.20
+calm = 0.20
+take_home = 0.20
+
+[decision]
+buy_score = 0.25              # weighted vote needed to buy, on a -1 to +1 scale
+sell_score = -0.20            # a holding is sold when its weighted vote falls to this
+quorum = 3                    # factors that must vote in favour before any buy
+
+[position]
+capital = 1_000_000           # rupees
+risk_per_trade = 0.01         # most of the account a stopped-out trade should lose
+stop_atr = 3.0                # stop distance, in average daily ranges below entry
+max_position = 0.125          # most of the account in one stock
+max_positions = 8
+max_per_sector = 2
+
+[limits]
+monthly_target = 0.015        # the yardstick every month is judged against
+pause_at_target = false       # true: no new buys once the month has made its target
+monthly_loss = 0.05           # down this much in a month: no new buys until next month
+half_risk_drawdown = 0.10     # this far below the peak: new trades risk half as much
+max_drawdown = 0.20           # this far below the peak: sell everything and halt
+
+[costs]                       # NSE delivery trades, as fractions of trade value
+buy_rate = 0.001185           # STT 0.1% + stamp duty 0.015% + exchange, SEBI and GST 0.0035%
+sell_rate = 0.001035          # STT 0.1% + exchange, SEBI and GST 0.0035%
+sell_fee = 15.34              # rupees per stock sold (depository charge)
+slippage = 0.0005             # paid on both sides, on top of the opening price
