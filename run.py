@@ -4,7 +4,7 @@
   python run.py evidence         stress tests on the development years (about a minute)
   python run.py final            the final test on data the rules never saw (2025-2026)
   python run.py decide 2024-06-04   what the system thought of every stock that evening
-  python run.py all              everything, then rebuild the report and the demo page (3 minutes)
+  python run.py all              everything, then rebuild the report and the demo page (2 minutes)
 """
 import argparse
 

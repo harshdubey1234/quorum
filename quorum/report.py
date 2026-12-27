@@ -1,5 +1,4 @@
-"""Write everything a reader needs: the backtest report, the trade list and the demo page's data."""
-import base64
+"""Run the stress tests and write the backtest report and the trade list."""
 import copy
 import json
 
@@ -9,12 +8,26 @@ import pandas as pd
 from . import evidence, metrics
 from .config import load_config
 from .data import load_market
+from .demo_data import write_demo_data
 from .factors import all_votes
 from .seal import ROOT, check_seal
 
-REPORTS, DEMO = ROOT / "reports", ROOT / "demo"
+REPORTS = ROOT / "reports"
 EVIDENCE_PATH = REPORTS / "evidence.json"
-ACTIONS = ["", "BUY", "SELL", "HOLD", "STAY OUT"]
+PERIODS = ("dev", "final")
+WHY_CHOSEN = {
+    "leadership": "Big investors buy slowly, so strength tends to last",
+    "dip": "Stops the system chasing a stock on its best day",
+    "breadth": "A wide advance is safer to join than a narrow one",
+    "calm": "We expect better entries as fear fades than as it builds",
+    "take_home": "Our own: buyers who keep their shares are owners, not day traders",
+}
+RISK_RULES = {
+    "sizing_by_risk": "Position size set by the 1% risk budget",
+    "sector_cap": "At most 2 stocks per sector",
+    "half_risk": "Half risk once 10% below the peak",
+    "monthly_brake": "No new buys after losing 5% in a month",
+}
 
 
 def gather_evidence(period: str = "dev") -> None:
@@ -32,6 +45,7 @@ def gather_evidence(period: str = "dev") -> None:
     found = {
         "full": evidence.score_run(market, votes, config),
         "without": evidence.drop_each_factor(market, votes, config),
+        "without_limit": evidence.drop_each_limit(market, votes, config),
         "nearby": evidence.try_nearby_settings(market, votes, config),
         "costs": evidence.raise_costs(market, votes, config),
         "pause_at_target": evidence.score_run(market, votes, config, {"limits": {"pause_at_target": True}}),
@@ -56,7 +70,7 @@ def build(backtest) -> None:
     runs = {period: backtest(period, record=True) for period in ("dev", "final")}
     summary = {period: summarise_period(*run) for period, run in runs.items()}
     saved = json.loads(EVIDENCE_PATH.read_text(encoding="utf-8"))
-    write_report(summary, saved)
+    (REPORTS / "backtest_report.md").write_text(report_text(summary, saved), encoding="utf-8")
     trades = pd.concat([run[2].trades.assign(period=period) for period, run in runs.items()])
     trades.drop(columns="votes").to_csv(REPORTS / "trades.csv", index=False, float_format="%.4f")
     write_demo_data(runs, summary, saved)
@@ -86,174 +100,193 @@ def summarise_period(config, _market, result, benchmark) -> dict:
     }
 
 
-def write_report(summary: dict, saved: dict) -> None:
-    """The submission's backtest report, as Markdown."""
-    config, (dev, final) = load_config(), (summary["dev"], summary["final"])
-    limits, seal = config["limits"], check_seal({})
+def table(header: list, rows: list, words: int = 1) -> str:
+    """A Markdown table. The first `words` columns hold text, the rest hold numbers."""
+    lines = [header, ["---"] * words + ["---:"] * (len(header) - words), *rows]
+    return "\n".join("| " + " | ".join(map(str, line)) + " |" for line in lines)
 
-    def table(header, rows):
-        lines = [header, ["---"] + ["---:"] * (len(header) - 1), *rows]
-        return "\n".join("| " + " | ".join(map(str, line)) + " |" for line in lines)
 
-    def percent(value):
-        return f"{value:+.1%}"
+def percent(value: float, digits: int = 1) -> str:
+    return f"{value:+.{digits}%}"
 
-    def versus(key, form=percent):
-        return [form(part[side][key]) for part in (dev, final) for side in ("ours", "index")]
 
-    headline = table(["", "Quorum 2020-24", "Nifty 50", "Quorum 2025-26 (unseen)", "Nifty 50"], [
-        ["Total return", *versus("total_return")], ["Return per year", *versus("annual_return")],
-        ["Largest drawdown", *versus("max_drawdown")], ["Sharpe ratio", *versus("sharpe", "{:.2f}".format)],
-        ["Worst day", *versus("worst_day")]])
-    trading = table(["", "2020-24", "2025-26 (unseen)"], [
-        [name, *(form(part["trades"][key]) for part in (dev, final))] for name, key, form in [
-            ("Closed trades", "trades", str), ("Win rate", "win_rate", "{:.0%}".format),
-            ("Average win", "average_win", percent), ("Average loss", "average_loss", percent),
-            ("Profit factor", "profit_factor", "{:.2f}".format), ("Average days held", "average_days", "{:.0f}".format)]
-    ] + [["Trades that gained over 20%", *(f"{part['big_winners']:.0%}" for part in (dev, final))],
-         ["Average share of account invested", *(f"{part['exposure']:.0%}" for part in (dev, final))]])
-    targets = table(["Target or limit", "Set at", "2020-24", "2025-26 (unseen)"], [
-        ["Average month", percent(limits["monthly_target"]),
-         *(percent(part["targets"]["average_month"]) for part in (dev, final))],
-        ["Months on target", "yardstick",
-         *(f"{part['targets']['months_on_target']} of {part['targets']['months']}" for part in (dev, final))],
-        ["Worst single trade, share of account", percent(-config["position"]["risk_per_trade"]),
-         *(f"{part['targets']['worst_trade']:+.2%}" for part in (dev, final))],
-        ["Trades past that limit", "0", *(part["trades"]["trades_over_risk_limit"] for part in (dev, final))],
-        ["Worst month (new buys stop at the limit)", percent(-limits["monthly_loss"]),
-         *(percent(part["targets"]["worst_month"]) for part in (dev, final))],
-        ["Largest drawdown", percent(-limits["max_drawdown"]),
-         *(percent(part["targets"]["worst_drawdown"]) for part in (dev, final))]])
-    factors = table(["Return per year without...", "2020-24", "2025-26 (unseen)"], [
-        ["(nothing removed)", *(percent(saved[p]["full"]["annual_return"]) for p in ("dev", "final"))],
-        *([name, *(percent(saved[p]["without"][name]["annual_return"]) for p in ("dev", "final"))]
-          for name in config["weights"])])
-    costs = table(["Trading costs", "2020-24", "2025-26 (unseen)"], [
-        [f"{times}x", *(percent(saved[p]["costs"][times]["annual_return"]) for p in ("dev", "final"))]
+def headline_table(summary: dict) -> str:
+    def row(name, key, form=percent):
+        return [name, *(form(summary[p][side][key]) for p in PERIODS for side in ("ours", "index"))]
+
+    return table(["", "Quorum 2020-24", "Nifty 50", "Quorum 2025-26 (unseen)", "Nifty 50"], [
+        row("Total return", "total_return"), row("Return per year", "annual_return"),
+        row("Largest drawdown", "max_drawdown"), row("Sharpe ratio", "sharpe", "{:.2f}".format),
+        row("Worst day", "worst_day")])
+
+
+def trades_table(summary: dict) -> str:
+    def row(name, key, form):
+        return [name, *(form(summary[p]["trades"][key]) for p in PERIODS)]
+
+    return table(["", "2020-24", "2025-26 (unseen)"], [
+        row("Closed trades", "trades", str), row("Win rate", "win_rate", "{:.0%}".format),
+        row("Average win", "average_win", percent), row("Average loss", "average_loss", percent),
+        row("Profit factor", "profit_factor", "{:.2f}".format),
+        row("Average days held", "average_days", "{:.0f}".format),
+        ["Trades that gained over 20%", *(f"{summary[p]['big_winners']:.0%}" for p in PERIODS)],
+        ["Average share of account invested", *(f"{summary[p]['exposure']:.0%}" for p in PERIODS)]])
+
+
+def targets_table(summary: dict, config: dict) -> str:
+    """Each target beside what happened. Two decimals, so a near miss never looks like a hit."""
+    limits, risk = config["limits"], config["position"]["risk_per_trade"]
+    targets = [summary[p]["targets"] for p in PERIODS]
+
+    def row(name, limit, key):
+        cells = [f"{percent(t[key], 2)} {'met' if t[key] >= limit else '**missed**'}" for t in targets]
+        return [name, percent(limit, 2), *cells]
+
+    return table(["Target or limit", "Set at", "2020-24", "2025-26 (unseen)"], [
+        row("Average month", limits["monthly_target"], "average_month"),
+        ["Months on target", "yardstick", *(f"{t['months_on_target']} of {t['months']}" for t in targets)],
+        row("Largest drawdown", -limits["max_drawdown"], "worst_drawdown"),
+        row("Worst single trade, share of account", -risk, "worst_trade"),
+        ["Trades past that limit", "0",
+         *(f"{summary[p]['trades']['trades_over_risk_limit']} of {summary[p]['trades']['trades']}" for p in PERIODS)],
+        ["Worst month (a brake on new buys, not a cap)", percent(-limits["monthly_loss"], 2),
+         *(percent(t["worst_month"], 2) for t in targets)]])
+
+
+def factors_table(saved: dict) -> str:
+    """What removing each factor did. If the return fell without it, the factor helped."""
+    def change(period, name):
+        return saved[period]["without"][name]["annual_return"] - saved[period]["full"]["annual_return"]
+
+    def verdict(points):
+        return "little difference" if abs(points) < 0.006 else "helped" if points < 0 else "hurt"
+
+    rows = [[name, why, *(f"{change(p, name) * 100:+.1f} points, {verdict(change(p, name))}" for p in PERIODS)]
+            for name, why in WHY_CHOSEN.items()]
+    return table(["Factor", "Why we chose it", "Without it, 2020-24", "Without it, 2025-26 (unseen)"], rows, words=2)
+
+
+def risk_rules_table(saved: dict) -> str:
+    def cells(run):
+        return [percent(run["annual_return"]), percent(run["max_drawdown"])]
+
+    header = ["Switched off", "Return per year, 2020-24", "Largest drawdown",
+              "Return per year, 2025-26", "Largest drawdown"]
+    return table(header, [
+        ["(nothing: the real system)", *(cell for p in PERIODS for cell in cells(saved[p]["full"]))],
+        *([text, *(cell for p in PERIODS for cell in cells(saved[p]["without_limit"][rule]))]
+          for rule, text in RISK_RULES.items())])
+
+
+def costs_table(saved: dict) -> str:
+    return table(["Trading costs", "2020-24", "2025-26 (unseen)"], [
+        [f"{times}x", *(percent(saved[p]["costs"][times]["annual_return"]) for p in PERIODS)]
         for times in saved["dev"]["costs"]])
-    periods = "\n\n".join(table([title, "Quorum", "Nifty 50"], [
-        [name, *map(percent, pair)] for part in (dev, final) for name, pair in part["periods"][key].items()])
-        for key, title in [("years", "Year"), ("quarters", "Quarter")])
 
-    def luck(period):
-        runs = np.array(saved[period]["luck"])
-        return f"{(runs < saved[period]['full']['annual_return']).mean():.0%} of {len(runs)}"
 
-    def nearby(period):
-        runs = [run["annual_return"] for run in saved[period]["nearby"]]
-        return f"{percent(min(runs))} to {percent(max(runs))} a year (middle {percent(np.median(runs))})"
+def periods_table(summary: dict, key: str, title: str) -> str:
+    return table([title, "Quorum", "Nifty 50"], [
+        [name, *map(percent, pair)] for p in PERIODS for name, pair in summary[p]["periods"][key].items()])
 
-    text = f"""# Backtest report
+
+def months_table(summary: dict, target: float) -> str:
+    """Every month in percent, a year to a row. Bold months reached the target."""
+    months = {name: value for p in PERIODS for name, value in summary[p]["months"].items()}
+
+    def cell(year, month):
+        value = months.get(f"{year}-{month:02}")
+        return "" if value is None else f"**{value * 100:+.1f}**" if value >= target else f"{value * 100:+.1f}"
+
+    years = sorted({name[:4] for name in months})
+    names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    return table(["Year", *names], [[year, *(cell(year, month) for month in range(1, 13))] for year in years])
+
+
+def luck_line(saved: dict, period: str) -> str:
+    runs = np.array(saved[period]["luck"])
+    return f"{(runs < saved[period]['full']['annual_return']).mean():.0%} of {len(runs)}"
+
+
+def nearby_line(saved: dict, period: str) -> str:
+    runs = [run["annual_return"] for run in saved[period]["nearby"]]
+    return f"{percent(min(runs))} to {percent(max(runs))} a year (middle {percent(np.median(runs))})"
+
+
+def report_text(summary: dict, saved: dict) -> str:
+    """The submission's backtest report, as Markdown."""
+    config, seal, (dev, final) = load_config(), check_seal({}), (summary[p] for p in PERIODS)
+    costs = config["costs"]
+    charges, slippage = costs["buy_rate"] + costs["sell_rate"], 2 * costs["slippage"]
+    return f"""# Backtest report
 
 *Generated by `python run.py all`. Do not edit by hand.*
 
 **Result: the system beat the Nifty 50 on the years it was built on and lost to it on the years it had
 never seen.** We report the second number as the real one.
 
-{headline}
+{headline_table(summary)}
 
-Development: {dev['from']} to {dev['to']}. Final test: {final['from']} to {final['to']}, with a fresh account.
-Neither side includes dividends. Idle cash earns nothing. Index returns pay one round of buying costs.
+Development: {dev['from']} to {dev['to']}. Final test: {final['from']} to {final['to']}, with a fresh account
+of {config['position']['capital']:,} rupees. Neither side includes dividends. Idle cash earns nothing, and the Sharpe
+ratio counts it that way. Index returns pay one round of buying costs.
 
 The final test was opened once, at {seal['first_opened']} (UTC), with rules `{seal['rules']}`.
 Seal intact: **{'yes' if seal['intact'] else 'NO, rules changed since'}**.
 
-## Trades
-
-{trading}
-
 ## Against our own targets and limits
 
-{targets}
+{targets_table(summary, config)}
 
 Every trade past the 1% limit is a stock that opened below its stop. A stop cannot protect against that.
 
+## Trades
+
+{trades_table(summary)}
+
+Every trade is in `reports/trades.csv`, with the reason it was opened and the reason it was closed.
+
+## Trading costs
+
+One round trip pays {charges:.2%} in taxes and exchange charges and {slippage:.2%} in slippage, plus
+{costs['sell_fee']} rupees per sale. **Brokerage is taken as zero**, which is what several Indian discount brokers charge for delivery trades.
+A broker charging 0.1% each way would land between the 1x and 2x rows. Income and capital gains taxes are left out.
+
+{costs_table(saved)}
+
 ## Did each factor help?
 
-Each row removes one factor and shares its weight among the other four.
+We removed one factor at a time and shared its weight among the other four. A minus means the return fell without it.
 
-{factors}
+{factors_table(saved)}
+
+## Did each risk rule help?
+
+We switched off one rule at a time and kept the rest. The 20% overall limit never had to act. These runs were made
+after the final test, to explain the result. They changed no rule.
+
+{risk_rules_table(saved)}
 
 ## Stress tests
 
-- **Luck.** We gave each stock's votes to a random other stock. The real system beat {luck('dev')} such blind
-  versions in 2020-24 and {luck('final')} in 2025-26.
-- **Nearby settings.** 25 buy/sell thresholds around ours made {nearby('dev')} in 2020-24 and {nearby('final')}
-  in 2025-26. None of them would have saved the final test.
+- **Luck.** We gave each stock's votes to a random other stock. The real system beat
+  {luck_line(saved, 'dev')} such blind versions in 2020-24 and {luck_line(saved, 'final')} in 2025-26.
+- **Nearby settings.** 25 buy/sell thresholds around ours made {nearby_line(saved, 'dev')} in 2020-24 and
+  {nearby_line(saved, 'final')} in 2025-26. None of them would have saved the final test.
 - **Likely range.** Reshuffling the months gives a 95% range of {percent(dev['likely_range'][0])} to
   {percent(dev['likely_range'][1])} a year for 2020-24 and {percent(final['likely_range'][0])} to
   {percent(final['likely_range'][1])} for 2025-26.
 - **Pausing at the monthly target** gave {percent(saved['dev']['pause_at_target']['annual_return'])} a year in 2020-24
   against {percent(saved['dev']['full']['annual_return'])} without the pause, so the pause stays off.
 
-{costs}
-
 The 2025-26 stress tests were run after the seal was opened. They explain the result. They changed no rule.
 
 ## Profit by period
 
-{periods}
+{periods_table(summary, "years", "Year")}
+
+{periods_table(summary, "quarters", "Quarter")}
+
+Every month, in percent. Bold months reached the {config['limits']['monthly_target']:.1%} target.
+
+{months_table(summary, config['limits']['monthly_target'])}
 """
-    (REPORTS / "backtest_report.md").write_text(text, encoding="utf-8")
-
-
-def write_demo_data(runs: dict, summary: dict, saved: dict) -> None:
-    """Pack every day, vote and decision into demo/data.js, small enough to open from disk."""
-    config, market = runs["final"][0], runs["final"][1]
-    first = market.dates.searchsorted(pd.Timestamp(config["periods"]["start"]))
-    dates, symbols = market.dates[first:], list(market.close.columns)
-    shape = (len(dates), len(symbols))
-    action, score, clause = np.zeros(shape, "u1"), np.zeros(shape, "<i2"), np.zeros(shape, "u1")
-    votes = {name: np.zeros(shape, "i1") for name in config["weights"]}
-    clauses, blocked = [], []
-    for _, _, result, _ in runs.values():
-        start = market.dates.get_loc(result.equity.index[0])
-        for day, column, cast, decision in result.decisions:
-            if day < start:
-                continue  # the evening before a period starts belongs to the period before it
-            cell = day - first, column
-            because = decision.reason.split(": ", 1)[1]
-            if because not in clauses:
-                clauses.append(because)
-            action[cell], score[cell] = ACTIONS.index(decision.action), round(decision.score * 1000)
-            clause[cell] = clauses.index(because)
-            for name, vote in cast.items():
-                votes[name][cell] = round(vote * 100)
-        blocked += [[int(day - first), int(column), why]
-                    for (day, column), why in result.blocked.items() if day >= start]
-
-    def pack(array):
-        return base64.b64encode(array.tobytes()).decode()
-
-    def series(name):
-        joined = pd.concat([getattr(run[2], name) for run in runs.values()])
-        return joined.reindex(dates).round(4).tolist()
-
-    def ledger(run):
-        columns = ["symbol", "entry_date", "exit_date", "entry_price", "exit_price", "shares", "profit", "return",
-                   "days", "entry_reason", "exit_reason", "planned_risk"]
-        rows = run[2].trades[columns].to_dict("records")
-        rows += [{"symbol": p.symbol, "entry_date": p.entry_date, "exit_date": None, "entry_price": p.entry_price,
-                  "shares": p.shares, "entry_reason": p.reason, "planned_risk": p.planned_risk}
-                 for p in run[2].open_positions]
-        return rows
-
-    data = {
-        "config": config, "symbols": symbols, "dates": [f"{day:%Y-%m-%d}" for day in dates],
-        "unseen_from": int(dates.searchsorted(runs["final"][2].equity.index[0])),
-        "equity": series("equity"), "exposure": series("exposure"),
-        "benchmark": pd.concat([run[3] for run in runs.values()]).reindex(dates).round(0).tolist(),
-        "risk_events": [{"date": f"{e['date']:%Y-%m-%d}", "status": e["status"]}
-                        for run in runs.values() for e in run[2].risk_events],
-        "actions": ACTIONS, "clauses": clauses, "blocked": blocked,
-        "action": pack(action), "score": pack(score), "clause": pack(clause),
-        "votes": {name: pack(table) for name, table in votes.items()},
-        "close": pack(market.close.iloc[first:].fillna(0).to_numpy("<f4")),
-        "trades": {period: ledger(run) for period, run in runs.items()},
-        "summary": summary, "evidence": saved, "seal": check_seal({}),
-    }
-
-    def plain(value):
-        return f"{value:%Y-%m-%d}" if isinstance(value, pd.Timestamp) else round(float(value), 5)
-
-    (DEMO / "data.js").write_text(f"window.QUORUM = {json.dumps(data, default=plain)};\n", encoding="utf-8")

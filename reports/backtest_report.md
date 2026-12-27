@@ -13,11 +13,25 @@ never seen.** We report the second number as the real one.
 | Sharpe ratio | 1.38 | 0.79 | -0.24 | 0.35 |
 | Worst day | -5.2% | -13.0% | -2.8% | -3.3% |
 
-Development: 01 Jan 2020 to 31 Dec 2024. Final test: 01 Jan 2025 to 23 Dec 2026, with a fresh account.
-Neither side includes dividends. Idle cash earns nothing. Index returns pay one round of buying costs.
+Development: 01 Jan 2020 to 31 Dec 2024. Final test: 01 Jan 2025 to 23 Dec 2026, with a fresh account
+of 1,000,000 rupees. Neither side includes dividends. Idle cash earns nothing, and the Sharpe
+ratio counts it that way. Index returns pay one round of buying costs.
 
 The final test was opened once, at 2026-12-27T14:09:23+00:00 (UTC), with rules `ea02c42830bab520`.
 Seal intact: **yes**.
+
+## Against our own targets and limits
+
+| Target or limit | Set at | 2020-24 | 2025-26 (unseen) |
+| --- | ---: | ---: | ---: |
+| Average month | +1.50% | +1.47% **missed** | -0.21% **missed** |
+| Months on target | yardstick | 32 of 60 | 6 of 24 |
+| Largest drawdown | -20.00% | -16.21% met | -15.44% met |
+| Worst single trade, share of account | -1.00% | -1.47% **missed** | -1.21% **missed** |
+| Trades past that limit | 0 | 2 of 186 | 4 of 101 |
+| Worst month (a brake on new buys, not a cap) | -5.00% | -8.28% | -10.39% |
+
+Every trade past the 1% limit is a stock that opened below its stop. A stop cannot protect against that.
 
 ## Trades
 
@@ -32,43 +46,13 @@ Seal intact: **yes**.
 | Trades that gained over 20% | 18% | 1% |
 | Average share of account invested | 68% | 70% |
 
-## Against our own targets and limits
+Every trade is in `reports/trades.csv`, with the reason it was opened and the reason it was closed.
 
-| Target or limit | Set at | 2020-24 | 2025-26 (unseen) |
-| --- | ---: | ---: | ---: |
-| Average month | +1.5% | +1.5% | -0.2% |
-| Months on target | yardstick | 32 of 60 | 6 of 24 |
-| Worst single trade, share of account | -1.0% | -1.47% | -1.21% |
-| Trades past that limit | 0 | 2 | 4 |
-| Worst month (new buys stop at the limit) | -5.0% | -8.3% | -10.4% |
-| Largest drawdown | -20.0% | -16.2% | -15.4% |
+## Trading costs
 
-Every trade past the 1% limit is a stock that opened below its stop. A stop cannot protect against that.
-
-## Did each factor help?
-
-Each row removes one factor and shares its weight among the other four.
-
-| Return per year without... | 2020-24 | 2025-26 (unseen) |
-| --- | ---: | ---: |
-| (nothing removed) | +18.2% | -3.2% |
-| leadership | +10.4% | -3.0% |
-| dip | +17.7% | -1.6% |
-| breadth | +11.3% | -3.5% |
-| calm | +10.8% | -0.2% |
-| take_home | +14.1% | -8.8% |
-
-## Stress tests
-
-- **Luck.** We gave each stock's votes to a random other stock. The real system beat 96% of 300 such blind
-  versions in 2020-24 and 72% of 300 in 2025-26.
-- **Nearby settings.** 25 buy/sell thresholds around ours made +9.9% to +20.0% a year (middle +17.3%) in 2020-24 and -7.4% to -1.7% a year (middle -4.2%)
-  in 2025-26. No setting would have saved the final test.
-- **Likely range.** Reshuffling the months gives a 95% range of +5.8% to
-  +31.9% a year for 2020-24 and -18.1% to
-  +12.9% for 2025-26.
-- **Pausing at the monthly target** gave +17.9% a year in 2020-24
-  against +18.2% without the pause, so the pause stays off.
+One round trip pays 0.22% in taxes and exchange charges and 0.10% in slippage, plus
+15.34 rupees per sale. **Brokerage is taken as zero**, which is what several Indian discount brokers charge for delivery trades.
+A broker charging 0.1% each way would land between the 1x and 2x rows. Income and capital gains taxes are left out.
 
 | Trading costs | 2020-24 | 2025-26 (unseen) |
 | --- | ---: | ---: |
@@ -77,6 +61,43 @@ Each row removes one factor and shares its weight among the other four.
 | 2x | +16.5% | -5.2% |
 | 3x | +13.6% | -7.1% |
 | 5x | +9.6% | -10.5% |
+
+## Did each factor help?
+
+We removed one factor at a time and shared its weight among the other four. A minus means the return fell without it.
+
+| Factor | Why we chose it | Without it, 2020-24 | Without it, 2025-26 (unseen) |
+| --- | --- | ---: | ---: |
+| leadership | Big investors buy slowly, so strength tends to last | -7.8 points, helped | +0.2 points, little difference |
+| dip | Stops the system chasing a stock on its best day | -0.5 points, little difference | +1.6 points, hurt |
+| breadth | A wide advance is safer to join than a narrow one | -6.9 points, helped | -0.3 points, little difference |
+| calm | We expect better entries as fear fades than as it builds | -7.4 points, helped | +3.0 points, hurt |
+| take_home | Our own: buyers who keep their shares are owners, not day traders | -4.1 points, helped | -5.6 points, helped |
+
+## Did each risk rule help?
+
+We switched off one rule at a time and kept the rest. The 20% overall limit never had to act. These runs were made
+after the final test, to explain the result. They changed no rule.
+
+| Switched off | Return per year, 2020-24 | Largest drawdown | Return per year, 2025-26 | Largest drawdown |
+| --- | ---: | ---: | ---: | ---: |
+| (nothing: the real system) | +18.2% | -16.2% | -3.2% | -15.4% |
+| Position size set by the 1% risk budget | +21.9% | -19.8% | -3.3% | -15.6% |
+| At most 2 stocks per sector | +16.7% | -16.0% | -6.6% | -17.8% |
+| Half risk once 10% below the peak | +18.8% | -19.2% | -2.8% | -18.5% |
+| No new buys after losing 5% in a month | +18.3% | -16.8% | -4.7% | -15.4% |
+
+## Stress tests
+
+- **Luck.** We gave each stock's votes to a random other stock. The real system beat
+  96% of 300 such blind versions in 2020-24 and 72% of 300 in 2025-26.
+- **Nearby settings.** 25 buy/sell thresholds around ours made +9.9% to +20.0% a year (middle +17.3%) in 2020-24 and
+  -7.4% to -1.7% a year (middle -4.2%) in 2025-26. None of them would have saved the final test.
+- **Likely range.** Reshuffling the months gives a 95% range of +5.8% to
+  +31.9% a year for 2020-24 and -18.1% to
+  +12.9% for 2025-26.
+- **Pausing at the monthly target** gave +17.9% a year in 2020-24
+  against +18.2% without the pause, so the pause stays off.
 
 The 2025-26 stress tests were run after the seal was opened. They explain the result. They changed no rule.
 
@@ -122,3 +143,15 @@ The 2025-26 stress tests were run after the seal was opened. They explain the re
 | 2026 Q2 | +0.3% | +6.9% |
 | 2026 Q3 | -2.4% | -5.2% |
 | 2026 Q4 | +3.1% | +12.8% |
+
+Every month, in percent. Bold months reached the 1.5% target.
+
+| Year | Jan | Feb | Mar | Apr | May | Jun | Jul | Aug | Sep | Oct | Nov | Dec |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2020 | -3.6 | -5.2 | -0.4 | **+1.8** | **+2.6** | +1.1 | **+5.2** | -0.5 | **+6.0** | +1.0 | **+8.0** | **+5.4** |
+| 2021 | -4.2 | **+6.5** | **+4.1** | **+5.9** | **+4.9** | **+2.0** | **+3.7** | **+7.4** | **+4.9** | **+1.6** | -4.9 | **+2.7** |
+| 2022 | +0.8 | -3.1 | -1.0 | +0.2 | -2.8 | -2.1 | **+4.9** | **+2.9** | -0.8 | **+1.8** | +0.4 | -1.2 |
+| 2023 | -4.3 | -2.3 | +0.8 | **+1.5** | +0.7 | **+3.3** | **+2.9** | -1.4 | **+3.3** | -1.6 | **+6.9** | **+7.6** |
+| 2024 | **+2.9** | **+5.5** | **+3.9** | -1.7 | +1.2 | **+2.0** | **+5.4** | **+2.1** | **+6.3** | -8.3 | -4.2 | -0.2 |
+| 2025 | -0.1 | -5.2 | **+7.0** | -2.4 | -0.8 | **+3.3** | -3.1 | -2.1 | +1.2 | **+3.0** | +0.7 | **+2.0** |
+| 2026 | -0.1 | +0.9 | -10.4 | **+2.2** | -0.2 | -1.6 | +0.1 | -0.3 | -2.1 | -0.2 | **+2.9** | +0.4 |
