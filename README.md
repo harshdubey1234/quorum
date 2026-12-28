@@ -21,7 +21,7 @@ python run.py decide 2024-06-04    # what it thought of every stock that evening
 python -m pytest                   # 36 tests
 ```
 
-**The demo:** open `demo/index.html` in a browser. It opens with a short film drawn live from the backtest
+**The demo:** open https://harshdubey1234.github.io/quotix/demo/ or `demo/index.html` in a browser. It opens with a short film drawn live from the backtest
 data. Then press *Take the one-minute tour*. It works offline.
 `python run.py all` redoes everything, stress tests included, in 2 to 3 minutes.
 
