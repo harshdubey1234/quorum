@@ -36,6 +36,7 @@ function showStop(i) {
   $('tourcount').textContent = `${i + 1} of ${stops.length}`;
   $('tourback').disabled = !i;
   $('tournext').textContent = i === stops.length - 1 ? 'Finish' : 'Next';
+  if ('open' in $(stop.at)) $(stop.at).open = true;
   $(stop.at).classList.add('spot');
   $(stop.at).scrollIntoView({block: stop.day ? 'start' : 'center'});
   if (stop.at === 'detail') stampIn();
@@ -66,6 +67,12 @@ if (!openFromAddress()) go(today);
 addEventListener('hashchange', openFromAddress);
 drawTrades();
 ready = true;
+/* A chart in a closed row has no width to draw in, so it is drawn when the row opens. */
+document.addEventListener('toggle', e => {
+  if (!e.target.open || !e.target.matches('.fold')) return;
+  drawers.forEach(draw => draw());
+  drawLand();
+}, true);
 let drawnAt = 0;  // the window width everything was last drawn for
 new ResizeObserver(() => {
   if (innerWidth === drawnAt) return;

@@ -1,1 +1,1 @@
-"""Quorum: five factors vote, and a trade needs a quorum."""
+"""Quotix: five factors vote, and a trade needs a quorum."""

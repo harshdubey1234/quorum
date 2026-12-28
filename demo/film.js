@@ -147,12 +147,12 @@ function drawChart(t, lit) {
     if (t >= start) reached = m;
     const paint = m.ours < 0 ? mix(ink, RED, grown) : ink;
     put(`month:${j}`, slot(j), 0, .135 * arrived, .3, 0, m.ours < 0 ? -height : height, paint,
-      `<b>${monthName(m.date)}</b><br>Quorum ${pct(m.ours, 1)}<br>Nifty 50 ${pct(m.index, 1)}`);
+      `<b>${monthName(m.date)}</b><br>Quotix ${pct(m.ours, 1)}<br>Nifty 50 ${pct(m.index, 1)}`);
     if (grown) put(`nifty:${j}`, slot(j), .19, .2 * grown, .06, m.index * tall - .025, m.index * tall + .025, grey);
     else scene.boxes.delete(`nifty:${j}`);
   });
   const done = t > LIGHTS;
-  scene.tag('total:built', `Quorum <b>${pct(built.ours)}</b><br><i>Nifty 50 ${pct(built.index)}, in grey</i>`,
+  scene.tag('total:built', `Quotix <b>${pct(built.ours)}</b><br><i>Nifty 50 ${pct(built.index)}, in grey</i>`,
     done && [slot(first - (thin ? 33 : 21)), months[first - 14].ours * tall + (thin ? 1.8 : .6), 0]);
   scene.tag('total:unseen',
     `${thin ? 'Unseen' : 'On unseen data'} <b>${pct(unseen.ours)}</b><br><i>Nifty 50 ${pct(unseen.index)}</i>`,

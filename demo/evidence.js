@@ -4,12 +4,16 @@ const ourReturn = period => Q.evidence[period].full.annual_return;
 const forBoth = draw => Object.keys(periods).map(draw).join('');
 
 /* ---------- is it better than luck? ---------- */
+function beaten(period) {
+  const runs = Q.evidence[period].luck;
+  return Math.round(runs.filter(v => v < ourReturn(period)).length / runs.length * 100) + '%';
+}
 $('luck').innerHTML = forBoth(period => {
-  const runs = Q.evidence[period].luck, beaten = runs.filter(v => v < ourReturn(period)).length / runs.length;
-  return `<div class="card" data-play><p>${periods[period]}: Quorum beat</p>
-    <b class="score" data-count>${Math.round(beaten * 100)}%</b><p>of the blind versions.</p>
+  return `<div data-play><p>${periods[period]}: Quotix beat</p>
+    <b class="score" data-count>${beaten(period)}</b><p>of the blind versions.</p>
     <div id="luck-${period}" class="chart"></div></div>`;
 });
+$('luckanswer').textContent = `It beat ${beaten('dev')} of random versions, then ${beaten('final')} on unseen data`;
 for (const period of Object.keys(periods)) chart(`luck-${period}`, (box, w) => {
   const ours = ourReturn(period), size = .01, lo = -.16, hi = .24, h = 260, bins = {};
   for (const v of Q.evidence[period].luck) { const b = Math.floor(v / size); bins[b] = (bins[b] || 0) + 1; }
@@ -20,7 +24,7 @@ for (const period of Object.keys(periods)) chart(`luck-${period}`, (box, w) => {
       `class="up" style="--i:${+b + 16}" fill="var(--nifty)"
        data-tip="${n} blind versions made ${pct(b * size, 0)} to ${pct((+b + 1) * size, 0)} a year"`)).join('');
   const us = `<g class="land"><path d="M${x(ours)} 26V${h - 26}" stroke="var(--c4)" stroke-width="3"/>
-    ${label(Math.min(x(ours), w - 56), 18, `Quorum ${pct(ours)}`, 'text-anchor="middle" style="font-weight:600"')}</g>`;
+    ${label(Math.min(x(ours), w - 56), 18, `Quotix ${pct(ours)}`, 'text-anchor="middle" style="font-weight:600"')}</g>`;
   const ticks = [-.1, 0, .1, .2].map(v => label(x(v), h - 6, tick(v), 'class="soft" text-anchor="middle"')).join('');
   box.innerHTML = svg(w, h, bars + us + ticks);
 });
@@ -34,10 +38,14 @@ const settingCell = (period, buy, sell, i) => {
   const style = `--i:${i * 3};background:${tint(run.annual_return, .25)}`;
   return `<span class="${isOurs(run) ? 'ours' : ''}" style="${style}">${pct(run.annual_return, 0)}</span>`;
 };
-$('nearby').innerHTML = forBoth(period => `<div class="card"><p><b>${periods[period]}</b></p><div class="grid5">
+$('nearby').innerHTML = forBoth(period => `<div><p><b>${periods[period]}</b></p><div class="grid5">
   <span class="side"></span>${sells.map(sell => `<span>Sell ${points(sell)}</span>`).join('')}
   ${buys.map((buy, row) => `<span class="side">Buy ${buy.toFixed(2)}</span>` +
     sells.map((sell, i) => settingCell(period, buy, sell, row + i)).join('')).join('')}</div></div>`);
+const madeMoney = period => Q.evidence[period].nearby.filter(run => run.annual_return > 0).length;
+$('settinganswer').textContent = `${madeMoney('dev')} of ${Q.evidence.dev.nearby.length} settings made money, then ` +
+  `${madeMoney('final')} of ${Q.evidence.final.nearby.length} on unseen data`;
+$('fifty').open = !solid;
 /* The same 50 numbers as blocks: a plateau in development, a pit on unseen data. */
 const land = solid && new BoxScene($('land'), {
   camera: {target: [0, .55, 0], distance: 30, yaw: .22, pitch: .36, swing: 1, across: 7.6, high: 3.5},
@@ -74,22 +82,31 @@ fillTable('riskrules',
   ['Switched off', 'Return a year, 2020–24', 'Largest fall', 'Return a year, unseen', 'Largest fall'],
   Object.entries(riskRules).map(([rule, name]) => [name, ...Object.keys(periods).flatMap(period =>
     [pct(riskRun(period, rule).annual_return), pct(riskRun(period, rule).max_drawdown)])]));
+/* A rule earned its place if the account fell further without it, in either period. */
+const deeper = rule => Object.keys(periods).some(period =>
+  riskRun(period, rule).max_drawdown < riskRun(period, 'full').max_drawdown);
+const tested = Object.keys(riskRules).filter(rule => rule !== 'full');
+$('riskanswer').textContent =
+  `${tested.filter(deeper).length} of ${tested.length} softened the worst fall in at least one period`;
 const costNames = {0: 'No costs', 1: 'Real costs'};
 fillTable('costs', ['Yearly return at', ...Object.keys(Q.evidence.dev.costs).map(t => costNames[t] || `${t}× costs`)],
   Object.keys(periods).map(period =>
     [periods[period], ...Object.values(Q.evidence[period].costs).map(run => pct(run.annual_return))]), 3);
+
+const atCost = times => pct(Q.evidence.dev.costs[times].annual_return);
+$('costanswer').textContent = `At double the cost, ${atCost(2)} a year instead of ${atCost(1)} in 2020–24`;
 
 /* ---------- why it failed ---------- */
 const finished = period => Q.trades[period].filter(t => t.exit_date), isBig = t => t.return > .2;
 const bigOf = period => finished(period).filter(isBig).length;
 const bestTen = finished('dev').map(t => t.profit).sort((a, b) => b - a).slice(0, 10).reduce((a, b) => a + b, 0);
 $('steps').innerHTML = [
-  ['Most trades end small', `Each dot is one of the ${finished('dev').length} trades it finished in 2020–24.
-    The system takes many small losses and waits for a few large gains.`],
+  ['Most trades end small', `Each dot is one of ${finished('dev').length} trades from 2020–24.
+    Many small losses, while it waits for a few large gains.`],
   ['A few big winners paid for everything', `Only ${bigOf('dev')} trades gained over 20%.
-    The best ten alone earned ${rupees(bestTen)} of the ${rupees(dev.ours.total_return * capital)} total.`],
+    The best ten earned ${rupees(bestTen)} of the ${rupees(dev.ours.total_return * capital)} total.`],
   ['Then they stopped coming', `On unseen data, ${bigOf('final')} of ${finished('final').length} trades gained
-    over 20%. The small losses kept coming and nothing paid for them.`],
+    over 20%. The small losses carried on.`],
 ].map(([title, text], i) => `<div class="step" data-step="${i + 1}">
   <div ${i === 2 ? 'id="laststep"' : ''}><h3>${title}</h3><p>${text}</p></div></div>`).join('');
 /* Every trade as a dot, placed by its return. Dots that would touch are stacked. motion.js lights them up. */
@@ -120,25 +137,23 @@ chart('strip', (box, w) => {
 const fillList = (id, items) =>
   $(id).innerHTML = items.map((item, i) => `<li style="--i:${i * 3}">${item}</li>`).join('');
 fillList('held', [
-  `The account never fell past its limit. The worst drawdown was ${pct(fin.ours.max_drawdown)} against a
-    ${pct(-limits.max_drawdown, 0)} limit.`,
-  `No trade lost more than ${Math.abs(fin.targets.worst_trade * 100).toFixed(1)}% of the account.
-    The ${fin.trades.trades_over_risk_limit} that passed 1% all opened below their stop.`,
-  `Take-home, our own factor, was the most useful one on unseen data. Without it the return would have been
+  `The account limit. Its worst fall was ${pct(fin.ours.max_drawdown)}, against a limit of
+    ${pct(-limits.max_drawdown, 0)}.`,
+  `The stops. No trade lost more than ${Math.abs(fin.targets.worst_trade * 100).toFixed(1)}% of the account, though
+    ${fin.trades.trades_over_risk_limit} passed 1% by opening below their stop.`,
+  `Our own factor. Without it, unseen data would have cost
     ${pct(Q.evidence.final.without.take_home.annual_return)} a year instead of ${pct(ourReturn('final'))}.`,
 ]);
 fillList('learned', [
-  'We would not trade this with real money. Good risk rules limit a loss. They do not create an edge.',
-  `The warning was visible in development: ten trades made most of the profit. We should have treated that as a
-    red flag, not a feature.`,
-  'We did not re-tune after seeing the result. The honest next step is to wait for new data, not to reuse this data.',
+  'We would not trade this with real money. Risk rules limit a loss. They do not create an edge.',
+  'The warning was there all along: ten trades made most of the early profit.',
+  'We did not re-tune afterwards. The honest next step is to wait for new data.',
 ]);
 fillList('omitted', [
   ['Short selling', 'An ordinary Indian cash account cannot stay short overnight.'],
   ['Machine learning', 'Seven years of data is too little to trust it.'],
-  ['News sentiment', 'It is hard to prove what was known on the day, so easy to cheat by accident.'],
-  ['Fitted weights',
-    'All five factors count the same. Weights tuned to the past are the easiest way to fool yourself.'],
+  ['News sentiment', 'It is hard to prove what was known on the day.'],
+  ['Fitted weights', 'Weights tuned to the past are the easiest way to fool yourself.'],
   ['Dividends, taxes on profit and brokerage', 'Dividends are missing on both sides, so the comparison stays fair.'],
-  ['Live trading', 'The brief asks for historical data only, with no real money.'],
+  ['Live trading', 'The brief asks for historical data only.'],
 ].map(([name, why]) => `<b>${name}.</b> ${why}`));

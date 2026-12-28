@@ -114,7 +114,7 @@ def headline_table(summary: dict) -> str:
     def row(name, key, form=percent):
         return [name, *(form(summary[p][side][key]) for p in PERIODS for side in ("ours", "index"))]
 
-    return table(["", "Quorum 2020-24", "Nifty 50", "Quorum 2025-26 (unseen)", "Nifty 50"], [
+    return table(["", "Quotix 2020-24", "Nifty 50", "Quotix 2025-26 (unseen)", "Nifty 50"], [
         row("Total return", "total_return"), row("Return per year", "annual_return"),
         row("Largest drawdown", "max_drawdown"), row("Sharpe ratio", "sharpe", "{:.2f}".format),
         row("Worst day", "worst_day")])
@@ -185,7 +185,7 @@ def costs_table(saved: dict) -> str:
 
 
 def periods_table(summary: dict, key: str, title: str) -> str:
-    return table([title, "Quorum", "Nifty 50"], [
+    return table([title, "Quotix", "Nifty 50"], [
         [name, *map(percent, pair)] for p in PERIODS for name, pair in summary[p]["periods"][key].items()])
 
 
@@ -248,7 +248,8 @@ Every trade is in `reports/trades.csv`, with the reason it was opened and the re
 ## Trading costs
 
 One round trip pays {charges:.2%} in taxes and exchange charges and {slippage:.2%} in slippage, plus
-{costs['sell_fee']} rupees per sale. **Brokerage is taken as zero**, which is what several Indian discount brokers charge for delivery trades.
+{costs['sell_fee']} rupees per sale. **Brokerage is taken as zero**, which is what several Indian discount brokers
+charge for delivery trades.
 A broker charging 0.1% each way would land between the 1x and 2x rows. Income and capital gains taxes are left out.
 
 {costs_table(saved)}

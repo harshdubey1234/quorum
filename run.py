@@ -1,4 +1,4 @@
-"""Quorum, from the command line.
+"""Quotix, from the command line.
 
   python run.py dev              backtest the development years (2020-2024)
   python run.py evidence         stress tests on the development years (about a minute)
@@ -39,7 +39,7 @@ def show(period: str) -> None:
     trades = trade_stats(result.trades, config["position"]["risk_per_trade"])
     title = "Development years" if period == "dev" else "FINAL TEST on unseen data"
     print(f"\n{title}: {result.equity.index[0]:%d %b %Y} to {result.equity.index[-1]:%d %b %Y}")
-    print(f"{'':22}{'Quorum':>10}{'Nifty 50':>10}")
+    print(f"{'':22}{'Quotix':>10}{'Nifty 50':>10}")
     for label, key in [("Total return", "total_return"), ("Return per year", "annual_return"),
                        ("Largest drawdown", "max_drawdown")]:
         print(f"{label:22}{ours[key]:>10.1%}{index[key]:>10.1%}")

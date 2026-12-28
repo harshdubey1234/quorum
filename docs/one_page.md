@@ -1,4 +1,4 @@
-# Quorum: design, limits and AI log
+# Quotix: design, limits and AI log
 
 **Design.** After every close, five factors vote from −1 to +1 on each Nifty 50 stock. A buy needs a score of 0.25 and three factors in favour. A holding is sold at −0.20. The gap stops the system trading on noise. Weights are equal, because fitted weights are the easiest way to fool yourself.
 

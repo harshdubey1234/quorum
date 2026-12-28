@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>Quorum trading decisions</title>
+    <title>Quotix trading decisions</title>
     <meta
       name="description"
       content="Interactive demo of a five-factor trading decision system for Nifty 50 stocks. Pick any trading day from 2020 to 2026 and see how five factors voted on every stock, what the system decided and why, then read the backtest, stress tests and failed final test."
@@ -14,9 +14,8 @@
     <a class="skip" href="#room">Skip to the decision room</a>
     <nav aria-label="Sections">
       <div class="scroll">
-        <b>Quorum</b><a href="#room">Decision room</a><a href="#factors">Factors</a><a href="#rules">Rules</a
-        ><a href="#results">Results</a><a href="#stress">Stress tests</a><a href="#why">Why it failed</a
-        ><a href="#trades">Trades</a><a href="#leftout">Left out</a>
+        <b>Quotix</b><a href="#room">Decision room</a><a href="#factors">How it decides</a><a href="#results">Results</a
+        ><a href="#stress">Stress tests</a><a href="#why">Why it failed</a><a href="#trades">Trades</a>
       </div>
     </nav>
     <main>
@@ -33,8 +32,8 @@
           <h1>It beat the market for five years, then lost on the two it had never seen</h1>
           <div class="intro">
             <p>
-              Quorum is a trading decision system for Nifty 50 stocks. Every evening five factors vote on every stock. A
-              trade needs enough score and at least three factors in favour. Replay any evening from 2020 to 2026.
+              Quotix is a trading decision system for Nifty 50 stocks. Every evening five factors vote on every stock, and
+              a trade needs a good score and at least three votes in favour.
             </p>
             <div class="controls">
               <button id="explore" class="main">Explore an evening</button
@@ -59,36 +58,33 @@
             </div>
           </div>
           <div id="assembly">
+            <div class="controls" id="legend" role="group" aria-label="Show one factor"></div>
             <div class="seg" id="pile" role="group" aria-label="What the towers show"></div>
             <p class="key" id="pilekey"></p>
-            <div class="controls" id="legend" role="group" aria-label="Show one factor"></div>
             <div class="stage" id="chamber">
               <canvas
                 role="img"
-                aria-label="The stocks of the chosen evening as a row of 3D towers. The list below has the same votes and decisions."
+                aria-label="The stocks of the chosen evening as a row of 3D towers. The list below has the same decisions. Choose a stock there to read its votes."
               ></canvas>
             </div>
           </div>
           <dl class="figures" id="account"></dl>
+          <div class="controls" id="finder">
+            <div class="seg" id="filter" role="group" aria-label="Show decisions"></div>
+            <input type="search" id="search" placeholder="Find a stock" aria-label="Find a stock" />
+          </div>
           <div class="split">
             <div>
-              <div class="controls">
-                <div class="seg" id="filter" role="group" aria-label="Show decisions"></div>
-                <input type="search" id="search" placeholder="Find a stock" aria-label="Find a stock" />
-              </div>
               <div
-                class="ballots card"
+                class="ballots"
                 id="board"
                 data-play
                 role="group"
                 aria-label="Every stock and its decision. Use the up and down arrow keys to move."
               ></div>
               <button id="allrows">Show all stocks</button>
-              <p class="key">
-                Bars above the line are votes for, below are votes against. A longer bar is a stronger vote.
-              </p>
             </div>
-            <aside id="detail" class="card" aria-label="The chosen stock"></aside>
+            <aside id="detail" aria-label="The chosen stock"></aside>
           </div>
         </section>
 
@@ -107,12 +103,12 @@
         </div>
       </div>
 
-      <section id="factors" class="band paper">
+      <section id="factors" class="band">
         <div class="head">
-          <h2>Five questions, five different kinds of evidence</h2>
+          <h2>Five questions about every stock</h2>
           <p>
-            Each factor carries the same 20% weight. We had no honest reason to favour one, and fitted weights are the
-            easiest way to fool yourself.
+            Each answer is one vote, and every vote counts the same. Each row says whether the question helped in 2020–24,
+            then on unseen data.
           </p>
         </div>
         <div id="factorlist"></div>
@@ -121,70 +117,86 @@
       <section id="rules" class="band">
         <div class="head">
           <h2>From a vote to a trade</h2>
-          <p>
-            Every number here is read from one settings file. All of them were fixed before the unseen data was opened.
-          </p>
+          <button id="whyrules" aria-expanded="false" aria-controls="rulelist">Why these numbers?</button>
         </div>
         <ul id="rulelist" data-play></ul>
       </section>
 
       <section id="results" class="band">
-        <div class="head">
-          <h2>Results against our own targets</h2>
-          <p>
-            Target: 1.5% a month. Limits: lose no more than 1% of the account on a trade, and 20% overall. The final
-            test started with a fresh account.
-          </p>
-        </div>
+        <h2>Ahead of the Nifty&nbsp;50, then behind it</h2>
         <div class="split even" id="verdicts" data-play></div>
-        <h3>One account, seven years</h3>
-        <p class="key">Choose any day on the chart to open that evening.</p>
         <div id="equity" class="chart" data-play></div>
-        <div class="scroll"><table id="summary" data-play></table></div>
-        <div class="split even">
-          <div class="card">
-            <h3>Profit by quarter</h3>
-            <div id="quarters" class="chart" data-play></div>
+        <div class="scroll"><table id="targets" data-play></table></div>
+        <details class="fold">
+          <summary><h3>Every number</h3><span class="answer">Side by side with the Nifty 50</span></summary>
+          <div class="inside">
+            <div class="scroll"><table id="summary" data-play></table></div>
           </div>
-          <div class="card">
-            <h3>Every month against the 1.5% target</h3>
+        </details>
+        <details class="fold">
+          <summary><h3>Quarter by quarter, month by month</h3><span class="answer" id="monthanswer"></span></summary>
+          <div class="inside split even">
+            <div id="quarters" class="chart" data-play></div>
             <div id="months" data-play></div>
           </div>
-        </div>
+        </details>
       </section>
 
-      <section id="stress" class="band paper">
+      <section id="stress" class="band">
         <div class="head">
           <h2>We tried to prove ourselves wrong</h2>
           <p>
-            The rules were settled with 2020–24 data only. Every 2025–26 test, and the test of the risk rules, ran after
-            the final test to explain the result. They changed no rule.
+            The rules were settled with 2020–24 data only. Every test on unseen data came after the final result, to explain
+            it, and changed no rule.
           </p>
         </div>
-        <h3>Is it better than luck?</h3>
-        <p>
-          We gave each stock's votes to a random other stock, 300 times. Same days, same rules, no insight into which
-          stock to pick.
-        </p>
-        <div class="split even" id="luck"></div>
-        <h3>Did we get lucky with one setting?</h3>
-        <p>
-          Yearly return for 25 combinations around ours. Ours is the contrasting block, and is outlined in the tables.
-        </p>
-        <div class="stage wide" id="land">
-          <canvas
-            role="img"
-            aria-label="The two tables below as 3D blocks. Every setting stands above the ground in 2020 to 2024 and hangs below it on unseen data."
-          ></canvas>
-        </div>
-        <div class="split even" id="nearby" data-play></div>
-        <h3>Did each risk rule earn its place?</h3>
-        <p>
-          We switched off one rule at a time and kept the rest. A deeper fall means the rule was protecting the account.
-        </p>
-        <div class="scroll"><table id="riskrules" data-play></table></div>
-        <h3>What if trading cost more?</h3>
-        <div class="scroll"><table id="costs" data-play></table></div>
+        <details class="fold" open>
+          <summary>
+            <h3>Did we get lucky with one setting?</h3>
+            <span class="answer" id="settinganswer"></span>
+          </summary>
+          <div class="inside">
+            <div class="stage wide" id="land">
+              <canvas
+                role="img"
+                aria-label="Yearly return for 25 settings as 3D blocks. Every setting stands above the ground in 2020 to 2024 and hangs below it on unseen data. The same numbers are in the tables below."
+              ></canvas>
+            </div>
+            <details class="more" id="fifty">
+              <summary>See all 50 numbers</summary>
+              <div class="split even" id="nearby" data-play></div>
+            </details>
+          </div>
+        </details>
+        <details class="fold">
+          <summary>
+            <h3>Is it better than luck?</h3>
+            <span class="answer" id="luckanswer"></span>
+          </summary>
+          <div class="inside">
+            <p>We gave each stock's votes to a random other stock, 300 times, and kept everything else the same.</p>
+            <div class="split even" id="luck"></div>
+          </div>
+        </details>
+        <details class="fold">
+          <summary>
+            <h3>Did each risk rule earn its place?</h3>
+            <span class="answer" id="riskanswer"></span>
+          </summary>
+          <div class="inside">
+            <p>We switched off one rule at a time. A deeper fall without it means the rule was protecting the account.</p>
+            <div class="scroll"><table id="riskrules" data-play></table></div>
+          </div>
+        </details>
+        <details class="fold">
+          <summary>
+            <h3>What if trading cost more?</h3>
+            <span class="answer" id="costanswer"></span>
+          </summary>
+          <div class="inside">
+            <div class="scroll"><table id="costs" data-play></table></div>
+          </div>
+        </details>
       </section>
 
       <section id="why" class="band">
@@ -194,11 +206,11 @@
           <div id="strip" class="chart"></div>
         </div>
         <div class="split even">
-          <div class="card">
+          <div>
             <h3>What held up</h3>
             <ul id="held" data-play></ul>
           </div>
-          <div class="card">
+          <div>
             <h3>What we take from it</h3>
             <ul id="learned" data-play></ul>
           </div>
@@ -208,19 +220,18 @@
       <section id="trades" class="band">
         <div class="head">
           <h2>Every trade, with its reason</h2>
-          <p>Choose a trade to open the evening it was decided.</p>
+          <p>Choose a trade to see why it was bought and why it was sold.</p>
         </div>
         <div class="controls"><div class="seg" id="tradefilter" role="group" aria-label="Which trades"></div></div>
-        <div id="ledger" class="card"></div>
-        <button id="more">Show 25 more</button>
+        <div id="ledger"></div>
+        <button id="more">Show 20 more</button>
       </section>
 
       <section id="leftout" class="band">
         <div class="head">
           <h2>What we left out, and why</h2>
           <p>
-            A smaller system that works beats a bigger one that does not. The
-            <a href="../docs/one_page.pdf">one-page summary</a> covers the design, its limits and how it was made.
+            The <a href="../docs/one_page.pdf">one-page summary</a> covers the design, its limits and how it was made.
           </p>
         </div>
         <ul id="omitted" data-play></ul>

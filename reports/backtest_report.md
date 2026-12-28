@@ -5,7 +5,7 @@
 **Result: the system beat the Nifty 50 on the years it was built on and lost to it on the years it had
 never seen.** We report the second number as the real one.
 
-|  | Quorum 2020-24 | Nifty 50 | Quorum 2025-26 (unseen) | Nifty 50 |
+|  | Quotix 2020-24 | Nifty 50 | Quotix 2025-26 (unseen) | Nifty 50 |
 | --- | ---: | ---: | ---: | ---: |
 | Total return | +131.3% | +93.4% | -6.2% | +7.8% |
 | Return per year | +18.2% | +14.1% | -3.2% | +3.9% |
@@ -51,7 +51,8 @@ Every trade is in `reports/trades.csv`, with the reason it was opened and the re
 ## Trading costs
 
 One round trip pays 0.22% in taxes and exchange charges and 0.10% in slippage, plus
-15.34 rupees per sale. **Brokerage is taken as zero**, which is what several Indian discount brokers charge for delivery trades.
+15.34 rupees per sale. **Brokerage is taken as zero**, which is what several Indian discount brokers
+charge for delivery trades.
 A broker charging 0.1% each way would land between the 1x and 2x rows. Income and capital gains taxes are left out.
 
 | Trading costs | 2020-24 | 2025-26 (unseen) |
@@ -103,7 +104,7 @@ The 2025-26 stress tests were run after the seal was opened. They explain the re
 
 ## Profit by period
 
-| Year | Quorum | Nifty 50 |
+| Year | Quotix | Nifty 50 |
 | --- | ---: | ---: |
 | 2020 | +22.7% | +14.4% |
 | 2021 | +39.5% | +24.1% |
@@ -113,7 +114,7 @@ The 2025-26 stress tests were run after the seal was opened. They explain the re
 | 2025 | +2.9% | +10.4% |
 | 2026 | -8.8% | -2.3% |
 
-| Quarter | Quorum | Nifty 50 |
+| Quarter | Quotix | Nifty 50 |
 | --- | ---: | ---: |
 | 2020 Q1 | -9.0% | -29.7% |
 | 2020 Q2 | +5.6% | +19.8% |

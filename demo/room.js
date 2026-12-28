@@ -7,8 +7,7 @@ const actionOn = (day, c) => Q.actions[action[day * width + c]], act = c => acti
 const VOTE_TALL = .6, SCORE_TALL = 3.6;  // how high a full vote and a full score are drawn
 let pile = 'Votes', spotlight = -1;      // spotlight is the one factor in full colour, or -1 for all
 const piles = {
-  Votes: 'One tower per stock, one colour per factor. Up is a vote for, down is a vote against. ' +
-    'Choose a tower or a colour.',
+  Votes: 'Each tower is a stock. Votes in favour stack up, votes against hang down.',
   Score: 'The five votes added up. A tower that crosses the red line has enough score to buy.',
 };
 function ballot(c) {
@@ -99,19 +98,19 @@ function drawAccount() {
   const uptrends = Math.round((votes.breadth[cell] / 100 + 1) * 50);
   const fear = votes.calm[cell] >= 0 ? 'fading' : 'building';
   $('mood').textContent = Number.isNaN(cell) ? 'There is not enough history yet for all five factors to vote.' :
-    `Across the market, ${uptrends}% of index stocks are in long uptrends and fear is ${fear}. ` +
-    "Orders go in at the next morning's open.";
+    `${uptrends}% of index stocks are in long uptrends, and fear is ${fear}.`;
   $('orders').textContent = ordersOn(today);
   $('account').innerHTML = [
     ['Account', rupees(a.equity),
       `${pct(a.equity / capital - 1)} since the ${today >= cut ? 'final test' : 'backtest'} began`],
     ['Below its peak', pct(a.drawdown), `limit ${pct(-limit, 0)}`],
-    ['Holdings', `${a.held.length} of ${position.max_positions}`, `at most ${position.max_per_sector} in a sector`],
-    ['Risk desk', status, reason || 'Each new trade may risk 1%'],
+    ['Holdings', `${a.held.length} of ${position.max_positions}`, ''],
+    ['Risk desk', status, reason || ''],
   ].map(([name, value, note]) => `<div><dt>${name}</dt><dd>${value}<small>${note}</small></dd></div>`).join('');
 }
 
 /* ---------- every stock that evening ---------- */
+/* The towers above and the panel beside the list already show the votes, so the list only adds them without 3D. */
 /* A vote as a small bar: above the line is for, below is against. */
 function voteBar(v, k) {
   const h = Math.max(2, Math.abs(v) / 100 * 19), up = v >= 0;
@@ -123,10 +122,10 @@ function boardRow(c, i, entry) {
   const cell = today * width + c, symbol = Q.symbols[c], s = points(score[cell] / 1000);
   return `<button class="row" style="--i:${i}" data-s="${symbol}" tabindex="${symbol === entry ? 0 : -1}"
     aria-pressed="${symbol === chosen}" aria-label="${symbol}: ${plainAction(act(c))}, score ${s}">
-    <span>${symbol}</span>${Object.keys(names).map((n, k) => voteBar(votes[n][cell], k)).join('')}
+    <span>${symbol}</span>${solid ? '' : Object.keys(names).map((n, k) => voteBar(votes[n][cell], k)).join('')}
     <span class="num">${s}</span>${stamp(act(c))}</button>`;
 }
-const boardHead = `<div class="row top" aria-hidden="true"><span>Stock</span>
+const boardHead = solid ? '' : `<div class="row top" aria-hidden="true"><span>Stock</span>
   ${Object.values(names).map((name, k) => `<span ${hue(k)}>${name}</span>`).join('')}
   <span class="num">Score</span><span></span></div>`;
 function drawBoard() {

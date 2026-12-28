@@ -74,8 +74,8 @@ body {
   clip-path: inset(50%);
 }
 .band {
-  padding: 36px var(--side) 72px;
-  border-top: 1px solid var(--ink);
+  padding: 88px var(--side) 96px;
+  border-top: 1px solid var(--line);
 }
 h1,
 h2,
@@ -99,9 +99,6 @@ h3 {
   letter-spacing: -0.02em;
   margin: 44px 0 6px;
 }
-.card > h3 {
-  margin: 0 0 14px;
-}
 p {
   margin: 0;
   max-width: 65ch;
@@ -118,7 +115,7 @@ a {
   grid-template-columns: 1fr 1fr;
   gap: 12px 48px;
   align-items: start;
-  margin-bottom: 28px;
+  margin-bottom: 40px;
 }
 .key {
   font-size: 14px;
@@ -412,7 +409,7 @@ nav a[aria-current] {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 32px 48px;
-  padding-top: 56px;
+  padding-block: 72px;
 }
 #facts h2 {
   font-size: 17px;
@@ -500,24 +497,20 @@ nav a[aria-current] {
 }
 #assembly {
   position: relative;
-  margin-bottom: 28px;
-  padding-top: 10px;
-  border-block: 1px solid var(--line);
+  margin-bottom: 36px;
 }
 #pile {
   position: absolute;
   right: 0;
-  top: 14px;
+  top: 0;
   z-index: 2;
 }
 #pilekey {
-  font-size: 16px;
   max-width: 72ch;
-  margin: 4px 170px 0 0;
 }
 #legend {
   gap: 6px;
-  padding: 12px 0 10px;
+  padding: 0 150px 12px 0;
 }
 #legend button {
   min-height: 36px;
@@ -550,7 +543,7 @@ nav a[aria-current] {
 }
 #equity {
   min-height: 230px;
-  margin: 14px 0 48px;
+  margin: 48px 0;
 }
 .chart svg,
 #spark svg {
@@ -653,10 +646,10 @@ nav a[aria-current] {
 
 /* ---------- decision room ---------- */
 #room {
-  padding-bottom: clamp(32px, 4vw, 56px);
+  padding-block: 32px clamp(32px, 4vw, 56px);
 }
 #room .head {
-  margin-bottom: 22px;
+  margin-bottom: 36px;
 }
 #room h2 {
   max-width: 20ch;
@@ -686,16 +679,8 @@ nav a[aria-current] {
 .figures {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  margin: 0 0 32px;
-  gap: 20px 0;
-}
-.figures > div {
-  padding: 2px 18px;
-  border-left: 1px solid var(--line);
-}
-.figures > div:first-child {
-  padding-left: 0;
-  border: 0;
+  margin: 0 0 48px;
+  gap: 20px 32px;
 }
 .figures dt {
   font-size: 14px;
@@ -703,9 +688,9 @@ nav a[aria-current] {
 }
 .figures dd {
   margin: 2px 0 0;
-  font-size: 36px;
+  font-size: 28px;
   font-weight: 600;
-  line-height: 1.05;
+  line-height: 1.1;
   letter-spacing: -0.03em;
 }
 .figures small {
@@ -719,39 +704,46 @@ nav a[aria-current] {
 }
 .split {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 28px;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 56px;
   align-items: start;
 }
 .split.even {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-  margin-top: 20px;
+  align-items: start;
+  gap: 40px 56px;
 }
-.split.even > .card {
-  padding-top: 20px;
-  border-top: 1px solid var(--ink);
+#finder {
+  margin-bottom: 20px;
+}
+#finder #search {
+  flex: 0 1 220px;
+  min-height: 36px;
 }
 .ballots {
-  height: 660px;
+  height: 610px;
   overflow-y: auto;
-  margin: 14px 0 12px;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
 .row {
   display: grid;
-  grid-template-columns: minmax(92px, 1fr) repeat(5, 68px) 56px 84px;
+  grid-template-columns: minmax(92px, 1fr) 56px 90px;
   align-items: center;
   width: 100%;
-  min-height: 54px;
-  padding: 0 6px;
+  min-height: 46px;
+  padding: 0 10px;
   text-align: left;
   box-shadow: 0 1px var(--line);
 }
-.row:active,
-.trade:active {
+.flat .row {
+  grid-template-columns: minmax(76px, 1fr) repeat(5, 24px) 48px 72px;
+}
+.flat .split:has(#board) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.row:active {
   transform: none;
 }
 .row span:first-child {
@@ -762,17 +754,21 @@ nav a[aria-current] {
   top: 0;
   background: var(--bg);
   z-index: 1;
-  min-height: 42px;
+  min-height: 90px;
+  align-items: end;
+  padding-bottom: 6px;
   font-size: 14px;
   color: var(--soft);
 }
 .row.top span:nth-child(n + 2):nth-child(-n + 6) {
   display: grid;
   place-items: center;
-  height: 42px;
+  height: 80px;
   white-space: nowrap;
   font-size: 13px;
-  box-shadow: inset 0 -3px var(--k);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  box-shadow: inset 0 3px var(--k);
 }
 .row svg {
   display: block;
@@ -808,10 +804,6 @@ nav a[aria-current] {
 .STAY {
   color: var(--soft);
 }
-#detail {
-  padding-left: 28px;
-  border-left: 1px solid var(--line);
-}
 #detail p {
   margin: 12px 0;
 }
@@ -839,6 +831,9 @@ nav a[aria-current] {
 }
 #detail .controls {
   margin-top: 16px;
+}
+#allrows {
+  margin-top: 14px;
 }
 #allrows,
 #tolist {
@@ -884,53 +879,98 @@ nav a[aria-current] {
   font-weight: 600;
 }
 
-/* ---------- factors, results, stress tests ---------- */
-.factor {
-  display: grid;
-  grid-template-columns: 5fr 7fr;
-  gap: 24px 64px;
-  align-items: center;
-  padding: 44px 0;
+/* ---------- a row that opens: the question and its answer, then the evidence ---------- */
+.fold {
   border-top: 1px solid var(--line);
 }
-#own {
-  border-top: 3px solid var(--ink);
+.fold:last-of-type {
+  border-bottom: 1px solid var(--line);
 }
-.factor h3 {
+summary {
+  cursor: pointer;
+  list-style: none;
+  touch-action: manipulation;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 20px;
+  gap: 6px 32px;
+  align-items: center;
+  padding: 22px 0;
+}
+.fold > summary::after {
+  content: "";
+  width: 15px;
+  height: 15px;
+  justify-self: end;
+  background:
+    linear-gradient(currentColor, currentColor) 50% / 100% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) 50% / 1.5px 100% no-repeat;
+  transition: transform 200ms var(--ease-out);
+}
+.fold[open] > summary::after {
+  transform: rotate(45deg);
+}
+.fold h3 {
+  margin: 0;
+  font-size: clamp(20px, 1.9vw, 26px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.answer {
+  color: var(--soft);
+}
+.answer b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.inside {
+  padding: 12px 0 48px;
+}
+.fold[open] > .inside {
+  animation: line 350ms var(--ease-out);
+}
+.inside > p {
+  margin-bottom: 28px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fold > summary:hover h3 {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+  }
+}
+.more > summary {
   width: fit-content;
-  margin: 0 0 14px;
+  padding: 10px 0;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.more[open] > summary {
+  margin-bottom: 14px;
+}
+
+/* ---------- factors, results, stress tests ---------- */
+.factor > summary {
+  grid-template-columns: 124px minmax(0, 1fr) minmax(0, 0.8fr) 20px;
+}
+.chip {
+  width: fit-content;
   padding: 3px 10px 5px;
-  font-size: 19px;
+  font-weight: 600;
   background: var(--k);
 }
-.factor .ask {
-  font-size: clamp(26px, 2.7vw, 38px);
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-  margin-bottom: 14px;
-  text-wrap: balance;
-}
-.factor .ask ~ p + p {
-  margin-top: 8px;
-  color: var(--soft);
-  font-size: 15px;
-}
-.factor .chart + p {
-  margin: 18px 0 8px;
-  font-weight: 600;
-}
-.effect + p {
+.factor .key {
   margin-top: 10px;
 }
-.factor .own {
-  display: inline-block;
-  margin: 0 0 12px;
-  padding: 6px 8px;
-  background: var(--ink);
-  color: var(--bg);
-  font-size: 13px;
+.factor .without {
+  margin: 28px 0 8px;
   font-weight: 600;
-  line-height: 1;
 }
 .effect {
   display: grid;
@@ -940,8 +980,17 @@ nav a[aria-current] {
   font-size: 14px;
   margin-bottom: 6px;
 }
+#results > h2 {
+  max-width: 24ch;
+}
 #verdicts {
-  margin: 0 0 32px;
+  margin: 48px 0 32px;
+}
+#verdicts h3 {
+  margin: 0 0 16px;
+}
+#targets {
+  margin-bottom: 56px;
 }
 #verdicts dl {
   margin: 0;
@@ -963,7 +1012,7 @@ nav a[aria-current] {
   color: var(--soft);
 }
 #verdicts div:first-child > dd {
-  font-size: clamp(64px, 9vw, 128px);
+  font-size: clamp(64px, 8vw, 116px);
   letter-spacing: -0.06em;
 }
 #verdicts dd.ok {
@@ -972,17 +1021,13 @@ nav a[aria-current] {
 #verdicts dd.miss {
   color: var(--against);
 }
-#verdicts p {
-  margin-top: 14px;
-  font-weight: 500;
-}
 table {
   border-collapse: collapse;
   width: 100%;
 }
 th,
 td {
-  padding: 11px 14px 11px 0;
+  padding: 14px 14px 14px 0;
   border-bottom: 1px solid var(--line);
   text-align: right;
   white-space: nowrap;
@@ -1000,10 +1045,10 @@ tbody th {
   font-weight: 400;
 }
 .verdict {
-  display: block;
-  font-size: 13px;
+  display: inline-block;
+  width: 58px;
+  font-size: 14px;
   font-weight: 500;
-  line-height: 1.2;
 }
 .miss {
   color: var(--against);
@@ -1063,23 +1108,12 @@ svg + .key {
   --nifty: #5d5d6b;
   background: var(--bg);
   color: var(--ink);
-  padding-block: 72px 96px;
-}
-#stress h3 {
-  font-size: clamp(22px, 2.2vw, 30px);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  margin-top: 64px;
-}
-#stress h3 + p {
-  margin-bottom: 4px;
-  color: var(--soft);
 }
 .score {
   display: block;
-  font-size: clamp(64px, 8vw, 116px);
+  font-size: clamp(56px, 6vw, 88px);
   font-weight: 500;
-  line-height: 1;
+  line-height: 1.05;
   letter-spacing: -0.06em;
 }
 #luck .chart {
@@ -1091,24 +1125,26 @@ ul {
   margin: 0;
 }
 li {
-  padding: 16px 0;
-  border-top: 1px solid var(--line);
-  font-size: 18px;
+  padding: 10px 0;
+  font-size: 17px;
   line-height: 1.45;
   max-width: 60ch;
 }
 #rulelist {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 36px 40px;
+  gap: 40px;
 }
 #rulelist li {
-  padding: 14px 0 0;
-  border-top: 1px solid var(--ink);
+  padding: 0;
+}
+#whyrules {
+  justify-self: end;
 }
 #rulelist b {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 400;
+  color: var(--soft);
 }
 #rulelist strong {
   display: block;
@@ -1120,9 +1156,14 @@ li {
   text-wrap: balance;
 }
 #rulelist p {
+  display: none;
   font-size: 15px;
   line-height: 1.5;
   color: var(--soft);
+}
+#rulelist.open p {
+  display: block;
+  animation: line 350ms var(--ease-out);
 }
 #omitted {
   display: grid;
@@ -1134,9 +1175,6 @@ li {
 }
 
 /* ---------- why it failed: the text scrolls, the dots stay and change ---------- */
-#why {
-  padding-top: 72px;
-}
 #why > h2 {
   font-size: clamp(32px, 4.2vw, 56px);
   max-width: 18ch;
@@ -1157,7 +1195,7 @@ li {
 .step {
   display: grid;
   align-items: center;
-  min-height: 78svh;
+  min-height: 66svh;
 }
 .step h3 {
   margin: 0 0 10px;
@@ -1293,20 +1331,34 @@ li {
 
 /* ---------- trades, tour, tooltip ---------- */
 #ledger {
-  margin-top: 14px;
-  border-top: 1px solid var(--ink);
+  margin-top: 24px;
 }
 .trade {
+  border-top: 1px solid var(--line);
+}
+.trade summary {
   display: grid;
-  grid-template-columns: 110px 190px 64px 110px minmax(0, 1.6fr) minmax(0, 1.4fr);
-  gap: 4px 20px;
-  width: 100%;
-  text-align: left;
-  padding: 13px 6px;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 1.4;
-  box-shadow: 0 1px var(--line);
+  grid-template-columns: 130px minmax(0, 1.4fr) minmax(0, 1fr) 120px 72px;
+  gap: 4px 24px;
+  align-items: center;
+  padding: 14px 0;
+}
+.trade summary span:not(.ok, .miss, .axis) {
+  color: var(--soft);
+}
+.trade[open] {
+  padding-bottom: 24px;
+}
+.trade p {
+  margin-bottom: 8px;
+}
+.trade button {
+  margin-top: 8px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .trade summary:hover {
+    background: var(--well);
+  }
 }
 #more {
   margin-top: 16px;
@@ -1404,20 +1456,30 @@ footer p {
   #omitted {
     grid-template-columns: minmax(0, 1fr);
   }
-  .figures > div:nth-child(odd) {
-    padding-left: 0;
-    border: 0;
+  .band {
+    padding-block: 64px 72px;
   }
-  #pilekey {
-    margin: 0 0 12px;
+  .flat .split:has(#board) {
+    grid-template-columns: minmax(0, 1fr);
   }
   #pile {
     position: static;
+    margin-bottom: 10px;
   }
-  #detail {
-    padding: 20px 0 0;
-    border-left: 0;
-    border-top: 1px solid var(--ink);
+  #legend {
+    padding-right: 0;
+  }
+  #whyrules {
+    justify-self: start;
+  }
+  .fold > summary {
+    grid-template-columns: minmax(0, 1fr) 20px;
+  }
+  .fold > summary > :not(h3) {
+    grid-column: 1;
+  }
+  .fold > summary::after {
+    grid-area: 1 / 2 / span 3;
   }
   .ballots {
     height: auto;
@@ -1430,12 +1492,12 @@ footer p {
   #tolist {
     display: inline-block;
   }
-  .trade {
-    grid-template-columns: 1fr 1fr auto;
+  .trade summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 16px;
   }
-  .trade span:nth-child(n + 5) {
-    grid-column: 1/-1;
-    color: var(--soft);
+  .trade .num {
+    grid-area: 1 / 2;
   }
   .trade .axis {
     display: none;
@@ -1526,27 +1588,19 @@ footer p {
     font-size: 12px;
   }
   .row {
-    grid-template-columns: minmax(76px, 1fr) repeat(5, 24px) 48px 66px;
-    font-size: 14px;
     padding: 0 2px;
   }
-  .row.top {
-    min-height: 86px;
-    align-items: end;
-    padding-bottom: 6px;
-  }
-  .row.top span:nth-child(n + 2):nth-child(-n + 6) {
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-    height: 80px;
-    box-shadow: inset 0 3px var(--k);
+  .flat .row {
+    font-size: 14px;
   }
   #rulelist {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+    gap: 28px 20px;
+  }
+  #rulelist strong {
+    font-size: 20px;
   }
   .figures dd {
-    font-size: 27px;
+    font-size: 24px;
   }
   .stamp {
     padding: 5px 6px;
@@ -1562,18 +1616,25 @@ footer p {
     grid-row: span 2;
   }
   #summary,
+  #targets,
+  #costs,
   #riskrules {
     font-size: 13px;
   }
-  :is(#summary, #riskrules) :is(th, td) {
+  :is(#summary, #targets, #costs, #riskrules) :is(th, td) {
     padding: 8px 6px 8px 0;
     white-space: normal;
   }
+  :is(#targets, #summary) .verdict {
+    display: block;
+    width: auto;
+    font-size: 13px;
+  }
+  #targets thead th {
+    white-space: nowrap;
+  }
   :is(#summary, #riskrules) th:first-child {
     width: 31%;
-  }
-  .trade {
-    gap: 4px 12px;
   }
 }
 
@@ -1585,6 +1646,8 @@ footer p {
   #words > div > *,
   .done #title h1,
   .done .intro,
+  .fold[open] > .inside,
+  #rulelist.open p,
   #detail.fresh .stamp {
     animation-name: fade;
   }
