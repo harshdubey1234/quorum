@@ -55,4 +55,4 @@ We used Claude to find data, write the code, tests and demo, and draft this page
 | The report rounded a +1.47% month to +1.5%, so a missed target looked met | Two decimals, each marked met or missed |
 | The luck test started a worker on every processor core and ran out of memory | At most 4 workers |
 
-We rejected a tighter stop that tested better (24% a year), because picking the best cell is overfitting. We also rejected pausing at the monthly target, which added nothing, re-tuning after the final test failed, and two earlier demo designs that were hard to read. The AI may have read about 2025–26 in its training, so "unseen" means unseen by the rules.
+**My part.** I chose the name, threw out two demo designs that were hard to read and asked for the opening film and a plainer page. I rejected a tighter stop that tested better (24% a year), as picking the best cell is overfitting, and would not re-tune after the final test failed. Pausing at the monthly target added nothing. The AI may have read about 2025–26 in its training, so "unseen" means unseen by the rules.
