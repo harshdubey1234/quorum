@@ -1,6 +1,6 @@
 # Quotix
 
-Five factors vote on every Nifty 50 stock, every evening. This page covers the design, its limits, what we left out and our AI log.
+Five factors vote on every Nifty 50 stock, every evening. A trade needs a good score and three of the five in favour.
 
 Code: https://github.com/harshdubey1234/quotix · Demo: https://harshdubey1234.github.io/quotix/demo/
 
@@ -22,6 +22,10 @@ After each close, five factors give every stock a vote from −1 to +1. The vote
 ## Risk
 
 Each trade risks 1% of the account, with a stop three average daily ranges below the entry price. We hold at most 8 stocks, 2 per sector. Once the account is 10% below its peak, new trades risk half as much. A 5% loss in a month stops new buys until the next month, and at 20% we sell everything and stop. On unseen data the worst fall was 15.4%. It would have been 18.5% without the half-risk rule and 17.8% without the sector limit.
+
+## Keeping the test honest
+
+We used the Nifty 50 members of each day, including companies that later left, and every order fills at the next morning's open. Each trade pays 0.32% a round trip in taxes, exchange charges and slippage. The 2025–26 data was opened once. A fingerprint of the rules was saved then, so changing any rule makes the final test report its seal as broken.
 
 ## Result
 
