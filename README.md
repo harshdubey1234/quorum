@@ -18,11 +18,11 @@ pip install -r requirements.txt
 python run.py dev                  # backtest 2020-2024
 python run.py final                # the final test on unseen 2025-2026
 python run.py decide 2024-06-04    # what it thought of every stock that evening, and why
-python -m pytest                   # 36 tests
+python -m pytest                   # 37 tests
 ```
 
-**The demo:** open https://harshdubey1234.github.io/quotix/demo/ or `demo/index.html` in a browser. It opens with a short film drawn live from the backtest
-data. Then press *Take the one-minute tour*. It works offline.
+**The demo:** open https://harshdubey1234.github.io/quotix/demo/, or `demo/index.html` offline. It opens with a
+short film drawn live from the backtest data. Then press *Take the one-minute tour*.
 `python run.py all` redoes everything, stress tests included, in 2 to 3 minutes.
 
 ## Where things are
